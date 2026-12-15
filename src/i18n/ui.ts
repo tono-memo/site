@@ -1,5 +1,5 @@
 /**
- * 界面文案的单一来源（产品自身的营销文案不在这里，见 src/content/products/*.yaml）。
+ * 界面文案的单一来源（产品自身的营销文案不在这里，见 src/content/products/<id>/product.yaml）。
  *
  * 结构约定：先写默认语言（中文母本），其余语言由 `Record<Locale, Dict>` 约束 ——
  * 少一个 key 就编译不过，避免漏翻。
@@ -16,9 +16,25 @@ const zhCN = {
   },
 
   home: {
-    eyebrow: "Simple · Powerful · Yours",
-    tagline: "专注创造，让工具回归本质",
+    description: "Tono 是我做独立产品的品牌。",
+    skip: "跳到正文",
+    nav: "首页导航",
+    aboutNav: "关于",
+    notesNav: "近况",
     productsNav: "产品",
+    productsLabel: "Tono 的产品",
+    productsHeading: "一些作品",
+    productsBody: "我把想用的东西做出来，也把它们放在这里。",
+    opening: "咦，掉了一粒。",
+    aboutLabel: "关于 Tono",
+    aboutHeading: "有些东西，想自己做一个。",
+    aboutBody: "Tono 是我做独立产品的品牌。在这里，我把自己想用、但还没找到的东西做出来。如果有个东西你想用却找不到，或是有个想法想一起做成产品，欢迎写信跟我聊聊。",
+    notesLabel: "最近在做",
+    notesHeading: "给 Tono 做一张新首页。",
+    notesBody: "我从一颗无花果开始，画了几版。后来觉得，留下几笔和一粒滚出去的籽就够了。",
+    stoolAlt: "一张歪歪的小板凳，短腿下垫着一颗石子。",
+    sproutAlt: "地面的裂缝里长出一根歪歪的嫩芽。",
+    contact: "联系",
   },
 
   product: {
@@ -78,9 +94,25 @@ const en: Dict = {
   },
 
   home: {
-    eyebrow: "Simple · Powerful · Yours",
-    tagline: "Focus on creating. Let tools step back.",
+    description: "Tono is my independent product brand.",
+    skip: "Skip to content",
+    nav: "Home navigation",
+    aboutNav: "About",
+    notesNav: "Notes",
     productsNav: "Products",
+    productsLabel: "Products by Tono",
+    productsHeading: "A few things",
+    productsBody: "I make things I want to use, and this is where I share them.",
+    opening: "Oops, I dropped a seed.",
+    aboutLabel: "About Tono",
+    aboutHeading: "Some things I’d rather make myself.",
+    aboutBody: "Tono is my independent product brand. I make things I wish existed. If there’s something you wish existed, or an idea you’d like to build together, drop me a note.",
+    notesLabel: "Lately",
+    notesHeading: "A new home for Tono.",
+    notesBody: "I started with a fig and drew it a few different ways. In the end, a few strokes and one runaway seed felt like enough.",
+    stoolAlt: "A crooked little stool with a pebble propping up its short leg.",
+    sproutAlt: "A crooked young shoot growing through a crack in the ground.",
+    contact: "Contact",
   },
 
   product: {

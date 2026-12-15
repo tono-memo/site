@@ -1,216 +1,567 @@
 ---
-/**
- * 首页：一个文件产出 / 与 /en/ 两份静态页。
- * 产品列表来自 collection，加一个 app 会自动出现在这里。
- */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import LangToggle from "../../components/LangToggle.astro";
+import ThemeToggle from "../../components/ThemeToggle.astro";
 import { LOCALES, localeParam, localeUrl, useTranslations, type Locale } from "../../i18n";
-import { getProducts, productCopy, type Product } from "../../lib/catalog";
+import { getProducts, productCopy } from "../../lib/catalog";
+import { withBase } from "../../lib/paths";
 
-export async function getStaticPaths() {
-  const products = await getProducts();
+export function getStaticPaths() {
   return LOCALES.map((locale) => ({
     params: { locale: localeParam(locale) },
-    props: { locale, products },
+    props: { locale },
   }));
 }
 
-const { locale, products } = Astro.props as {
-  locale: Locale;
-  products: Product[];
-};
+const { locale } = Astro.props as { locale: Locale };
 const t = useTranslations(locale);
+const products = await getProducts();
+const en = locale === "en";
+const art = (name: string) => withBase("home-art/" + name);
+const lettering = (name: string) => art(name + (en ? ".en.webp" : ".zh.svg"));
 ---
+<BaseLayout description={t.home.description} customChrome>
+  <div class:list={["studio", { "studio-en": en }]}>
+    <a class="skip" href="#main">{t.home.skip}</a>
+    <header class="studio-header">
+      <a class="wordmark" href={localeUrl(locale, "")} aria-label="Tono">
+        <img class="ink mark" src={art("fig.webp")} alt="" width="418" height="525" />
+        <img class="ink word" src={art("wordmark.webp")} alt="" width="209" height="97" />
+      </a>
+      <nav class="studio-nav" aria-label={t.home.nav}>
+        <a class="jump" href="#about">{t.home.aboutNav}</a>
+        <a class="jump" href="#notes">{t.home.notesNav}</a>
+        {products.length > 0 && <a class="jump" href="#products">{t.home.productsNav}</a>}
+        <LangToggle locale={locale} route="" />
+        <ThemeToggle locale={locale} />
+      </nav>
+    </header>
 
-<BaseLayout>
-  <div class="page">
-    <div class="gradient-blur" aria-hidden="true"></div>
+    <main id="main" tabindex="-1">
+      <section class="opening" aria-labelledby="opening-heading" data-home-opening>
+        <div class="scene">
+          <h1 class="scene-heading" id="opening-heading">
+            <span class="art-text">{t.home.opening}</span>
+            <img class="lettering ink" src={lettering("opening")} alt="" fetchpriority="high" />
+          </h1>
+          <img class="ink fig" src={art("fig.webp")} alt="" width="418" height="525" data-home-fig />
+          <img class="ink seed" src={art("seed.webp")} alt="" width="40" height="36" data-home-seed />
+        </div>
+      </section>
 
-    <main>
-      <h1>Tono</h1>
-      <p class="subtitle">{t.home.eyebrow}</p>
-      <p class="desc">{t.home.tagline}</p>
+      <div class="story">
+        <section class="about" id="about" aria-labelledby="about-heading" data-home-reveal>
+          <p class="kicker">{t.home.aboutLabel}</p>
+          <h2 id="about-heading">
+            <span class="art-text">{t.home.aboutHeading}</span>
+            <img class="lettering ink" src={lettering("about")} alt="" />
+          </h2>
+          <p class="body">{t.home.aboutBody}</p>
+          <img class="ink stool" src={art("stool.webp")} alt={t.home.stoolAlt} width="544" height="439" loading="lazy" data-home-stool />
+        </section>
+        <section class="notes" id="notes" aria-labelledby="notes-heading" data-home-reveal>
+          <img class="ink sprout" src={art("sprout.webp")} alt={t.home.sproutAlt} width="436" height="113" loading="lazy" data-home-sprout />
+          <div class="notes-copy">
+            <p class="kicker">{t.home.notesLabel}</p>
+            <h2 id="notes-heading">
+              <span class="art-text">{t.home.notesHeading}</span>
+              <img class="lettering ink" src={lettering("recent")} alt="" />
+            </h2>
+            <p class="body">{t.home.notesBody}</p>
+          </div>
+        </section>
+        {products.length > 0 && (
+          <section class="works" id="products" aria-labelledby="works-heading" data-home-reveal>
+            <p class="kicker">{t.home.productsLabel}</p>
+            <h2 id="works-heading">
+              <span class="art-text">{t.home.productsHeading}</span>
+              <img class="lettering ink" src={art(en ? "works.en.svg" : "works.zh.svg")} alt="" />
+            </h2>
+            <p class="body works-intro">{t.home.productsBody}</p>
+            <img class="ink clothesline" src={art("clothesline.svg")} alt="" width="280" height="111" loading="lazy" />
+            <ul class="works-list">
+              {products.map((item) => {
+                const copy = productCopy(item, locale);
+                return (
+                  <li>
+                    <a href={localeUrl(locale, item.id)}>
+                      {en ? (item.data.latinName ?? item.data.name) : item.data.name}
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <p>{copy.homeSummary ?? copy.tagline}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
     </main>
 
-    <footer>
-      <nav class="products" aria-label={t.home.productsNav}>
-        {
-          products.map((product) => (
-            <a
-              href={localeUrl(locale, product.id)}
-              title={productCopy(product, locale).tagline}
-            >
-              {product.data.name}
-              <span class="arrow" aria-hidden="true">
-                &rarr;
-              </span>
-            </a>
-          ))
-        }
-      </nav>
-      <p class="copyright">
-        &copy; {new Date().getFullYear()} Tono. All rights reserved.
-      </p>
+    <footer class="studio-footer">
+      <span>Tono</span>
+      <a href="mailto:contact@tonomemo.com">{t.home.contact}</a>
     </footer>
   </div>
 </BaseLayout>
 
-<style>
-  .page {
-    min-height: 100vh;
-    /* 移动端地址栏收起时 100vh 会溢出，dvh 跟随可视高度 */
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 2rem;
-    position: relative;
-    overflow: hidden;
+<script>
+  import Lenis from "lenis";
+  import "lenis/dist/lenis.css";
+
+  // Keep the first scene to the current viewport, including the actual header height
+  // if zoom, font metrics, or a safe-area inset makes the header taller.
+  const studio = document.querySelector<HTMLElement>(".studio");
+  const header = studio?.querySelector<HTMLElement>(".studio-header");
+  if (studio && header) {
+    const syncHeaderHeight = () => {
+      studio.style.setProperty("--studio-header-measured", header.getBoundingClientRect().height + "px");
+    };
+    syncHeaderHeight();
+    if ("ResizeObserver" in window) new ResizeObserver(syncHeaderHeight).observe(header);
+  }
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const panels = [...document.querySelectorAll<HTMLElement>("[data-home-reveal]")];
+  const reveal = (panel: HTMLElement) => panel.removeAttribute("data-reveal-pending");
+
+  // Static HTML stays readable with scripts off. Each section enters once.
+  if (motionPreference.matches && "IntersectionObserver" in window) {
+    const headingFor = (panel: HTMLElement) => panel.querySelector("h2") ?? panel;
+    const isAlreadyOnScreen = (panel: HTMLElement) => {
+      const box = panel.getBoundingClientRect();
+      return box.top < window.innerHeight && box.bottom > 0;
+    };
+    let observer: IntersectionObserver | undefined;
+    let frame = 0;
+
+    const observeWaiting = () => {
+      observer?.disconnect();
+      if (!motionPreference.matches) return;
+      // Let the heading come well into the viewport before the fade begins.
+      // Pixel inset is derived from height; IO percentage margins resolve against width.
+      observer = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting, intersectionRatio } of entries) {
+          if (!isIntersecting || intersectionRatio < 0.25) continue;
+          const panel = target.closest<HTMLElement>("[data-home-reveal]");
+          if (panel) reveal(panel);
+          observer?.unobserve(target);
+        }
+      }, { threshold: 0.25, rootMargin: "0px 0px -" + Math.round(window.innerHeight * 0.12) + "px 0px" });
+      for (const panel of panels) {
+        if (panel.hasAttribute("data-reveal-pending")) observer.observe(headingFor(panel));
+      }
+    };
+
+    const revealHashTarget = () => {
+      const target = panels.find((panel) => "#" + panel.id === location.hash);
+      if (!target) return;
+      reveal(target);
+      observer?.unobserve(headingFor(target));
+    };
+
+    for (const panel of panels) {
+      if (!isAlreadyOnScreen(panel) && "#" + panel.id !== location.hash) {
+        panel.setAttribute("data-reveal-pending", "");
+      }
+      panel.addEventListener("focusin", () => reveal(panel), { once: true });
+    }
+    observeWaiting();
+    window.addEventListener("resize", () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        panels.filter(isAlreadyOnScreen).forEach(reveal);
+        observeWaiting();
+      });
+    }, { passive: true });
+    window.addEventListener("hashchange", revealHashTarget);
+    motionPreference.addEventListener("change", ({ matches }) => {
+      if (matches) return;
+      observer?.disconnect();
+      panels.forEach(reveal);
+    });
   }
 
-  /*
-   * 右上角的渐变晕光。
-   * 用整层背景渐变而不是「小方块 + blur」：百分比定位天然跟视口成比例，
-   * 也不会因为被 overflow 裁切而在边缘留下条带。
-   */
-  .gradient-blur {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(
-        ellipse 40% 32% at 94% -6%,
-        var(--bloom-violet) 0%,
-        transparent 70%
-      ),
-      radial-gradient(
-        ellipse 32% 26% at 76% 0%,
-        var(--bloom-peach) 0%,
-        transparent 70%
-      ),
-      radial-gradient(
-        ellipse 28% 24% at 100% 16%,
-        var(--bloom-sky) 0%,
-        transparent 70%
+  // On an explicit language switch, give the new lettering a very short fade.
+  // Direct visits and refreshes still show the heading immediately.
+  const localeKey = "tono-home-language-fade";
+  const languageLink = document.querySelector<HTMLAnchorElement>(".studio [data-locale-toggle]");
+  languageLink?.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try { sessionStorage.setItem(localeKey, languageLink.pathname); } catch { /* optional */ }
+  });
+  try {
+    const localeTarget = sessionStorage.getItem(localeKey);
+    sessionStorage.removeItem(localeKey);
+    if (localeTarget === location.pathname && motionPreference.matches) {
+      document.querySelector(".scene-heading")?.animate(
+        [{ opacity: 0.68 }, { opacity: 1 }],
+        { duration: 170, easing: "ease-out" },
       );
-    pointer-events: none;
-  }
-
-  /* 窄屏上晕光占的视野比例天然更大，再压一档 */
-  @media (max-width: 640px) {
-    .gradient-blur {
-      opacity: 0.7;
     }
+  } catch { /* optional */ }
+
+  const section = document.querySelector<HTMLElement>("[data-home-opening]");
+  const seed = section?.querySelector<HTMLImageElement>("[data-home-seed]");
+  const fruit = section?.querySelector<HTMLImageElement>("[data-home-fig]");
+  const stool = document.querySelector<HTMLImageElement>("[data-home-stool]");
+  const sprout = document.querySelector<HTMLImageElement>("[data-home-sprout]");
+  const about = document.getElementById("about");
+  const notes = document.getElementById("notes");
+
+  if (section && seed && fruit && stool && sprout && about && notes) {
+    // This page alone uses Lenis. Leave touch, keyboard, and fragment navigation native.
+    const desktop = window.matchMedia("(min-width: 651px)");
+    let lenis: Lenis | undefined;
+    let travel = 1;
+    let aboutStart = 0;
+    let notesStart = 0;
+    let sceneTravel = 1;
+    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+    const figures = [seed, fruit, stool, sprout];
+
+    const measure = () => {
+      travel = Math.max(1, section.offsetHeight * 0.65);
+      aboutStart = about.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.73;
+      notesStart = notes.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.69;
+      sceneTravel = Math.max(1, window.innerHeight * 0.47);
+    };
+
+    const paint = (scroll: number) => {
+      if (!desktop.matches) return;
+
+      // The fig tips first; the separate seed follows a fraction later.
+      const p = clamp(scroll / travel);
+      const seedStep = clamp((p - 0.13) / 0.8);
+      const roll = 1 - (1 - seedStep) ** 2;
+      const bounce = seedStep < 0.73
+        ? 154 * (seedStep / 0.73) ** 1.8
+        : 154 - 8 * Math.sin(((seedStep - 0.73) / 0.27) * Math.PI);
+      const tip = Math.sin(Math.PI * clamp(p / 0.68));
+      seed.style.transform = "translate3d(" + (-85 * roll) + "px," + bounce + "px,0) rotate(" + (-132 * roll) + "deg)";
+      fruit.style.transform = "translate3d(0," + (15 * p) + "px,0) rotate(" + (-7 * tip) + "deg)";
+
+      // One short gesture per illustration; no moving text or looping animation.
+      const rock = Math.sin(Math.PI * clamp((scroll - aboutStart) / sceneTravel));
+      const sway = Math.sin(Math.PI * clamp((scroll - notesStart) / sceneTravel));
+      stool.style.transform = "rotate(" + (3.5 * rock) + "deg)";
+      sprout.style.transform = "translate3d(0," + (-5 * sway) + "px,0) rotate(" + (-4.5 * sway) + "deg)";
+    };
+
+    const stop = () => {
+      lenis?.destroy();
+      lenis = undefined;
+      figures.forEach((figure) => figure.style.removeProperty("transform"));
+    };
+
+    const configure = () => {
+      stop();
+      if (!motionPreference.matches || !desktop.matches) return;
+      measure();
+      lenis = new Lenis({
+        autoRaf: true,
+        lerp: 0.16,
+        smoothWheel: true,
+        syncTouch: false,
+        anchors: false,
+        stopInertiaOnNavigate: true,
+      });
+      lenis.on("scroll", ({ scroll }) => paint(scroll));
+      paint(lenis.scroll);
+    };
+
+    // A same-page nav click should not fight a pending wheel animation.
+    document.querySelectorAll<HTMLAnchorElement>(".studio a[href^='#']").forEach((link) => {
+      link.addEventListener("click", () => lenis?.reset());
+    });
+    const syncTravel = () => {
+      measure();
+      if (lenis) paint(lenis.scroll);
+    };
+    window.addEventListener("resize", syncTravel, { passive: true });
+    if ("ResizeObserver" in window) new ResizeObserver(syncTravel).observe(section);
+    window.addEventListener("pagehide", stop);
+    window.addEventListener("pageshow", (event) => { if (event.persisted) configure(); });
+    motionPreference.addEventListener("change", configure);
+    desktop.addEventListener("change", configure);
+    configure();
+  }
+</script>
+
+<style>
+  .studio {
+    --studio-inset: clamp(1.25rem, 5.5vw, 6rem);
+    --studio-header-size: calc(4.875rem + env(safe-area-inset-top, 0px));
+    --studio-header-height: var(--studio-header-measured, var(--studio-header-size));
+    --studio-scene-gutter: clamp(2.75rem, 5.5vw, 5.625rem);
   }
 
-  /* ── Main ── */
-  main {
-    flex: 1;
+  .studio-header, .studio-footer {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
     align-items: center;
-    position: relative;
-    z-index: 1;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 4.875rem;
+    padding-inline: var(--studio-inset);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
   }
 
-  h1 {
-    font-family: "Playfair Display", serif;
-    /* 大字号收紧字距：字母放大后视觉间隔会显得过宽 */
-    font-size: clamp(3.5rem, 10vw, 6rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    color: var(--color-text-strong);
-    animation: rise 320ms var(--ease-out) both;
+  .studio-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    min-height: var(--studio-header-size);
+    padding-top: env(safe-area-inset-top);
+    padding-left: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-left));
+    padding-right: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-right));
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out;
   }
 
-  /* 英文三词是装饰，压成从属于字标的 eyebrow，不与主标题争字号 */
-  .subtitle {
-    margin-top: 1.25rem;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.24em;
-    text-align: center;
-    color: var(--color-text-tertiary);
-    font-weight: 400;
-    animation: rise 320ms var(--ease-out) 60ms both;
+  :global(:root[data-scrolled]) .studio-header {
+    background: var(--color-bg);
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    border-color: var(--hairline);
   }
 
-  /* 字距在极窄屏会把 eyebrow 顶到边缘，收一档 */
-  @media (max-width: 400px) {
-    .subtitle {
-      letter-spacing: 0.16em;
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :global(:root[data-scrolled]) .studio-header {
+      background: color-mix(in srgb, var(--color-bg) 75%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(118%);
+      backdrop-filter: blur(14px) saturate(118%);
     }
   }
 
-  /*
-   * 标语才是这屏真正要读的一行，给它主要的正文分量。
-   * 英文标语比中文长得多，窄屏必然换行 —— 限宽 + balance 让两行长度接近，
-   * 居中则避免换行后看起来像左对齐的一段正文。
-   */
-  .desc {
-    margin-top: 1rem;
-    max-width: 22ch;
-    font-size: 1.0625rem;
-    letter-spacing: 0.02em;
-    text-align: center;
-    text-wrap: balance;
-    color: var(--color-text-secondary);
-    animation: rise 320ms var(--ease-out) 120ms both;
+  @media (prefers-reduced-transparency: reduce) {
+    :global(:root[data-scrolled]) .studio-header {
+      background: var(--color-bg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
-  /* ── Footer ── */
-  footer {
-    padding: 2rem 0;
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    animation: rise 320ms var(--ease-out) 180ms both;
-  }
-
-  /* 通往产品页的入口，兼顾爬虫抓取与权重传递 */
-  .products {
+  .studio-nav, .wordmark {
     display: flex;
-    gap: 1.5rem;
-    justify-content: center;
-    margin-bottom: 0.875rem;
-    font-size: 0.9375rem;
+    align-items: center;
   }
 
-  .products a {
+  .studio-nav { gap: clamp(0.25rem, 1.55vw, 1.5rem); }
+  .studio-nav .jump {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    color: var(--color-text-secondary);
-    letter-spacing: 0.05em;
-    transition:
-      color 0.2s var(--ease-out),
-      transform 0.14s var(--ease-out);
+    min-height: 2.25rem;
+    padding-inline: 0.125rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .studio-nav :global(.lang-toggle), .studio-nav :global(.theme-toggle) {
+    animation: none;
+    line-height: 1;
+  }
+  /* After normalizing the row, EN is already optically centered. Only the
+     Chinese language glyph beside the Latin links needs a small downward nudge. */
+  .studio-en .studio-nav :global(.lang-toggle-label) {
+    position: relative;
+    inset-block-start: 1px;
+  }
+  .studio-footer a:hover, .studio-nav .jump:hover { text-decoration: underline; }
+
+  .wordmark { flex: 0 0 auto; gap: 0.55rem; }
+  .wordmark .mark { width: 1.625rem; height: 1.625rem; object-fit: contain; }
+  .wordmark .word { width: 3.5rem; }
+
+  .ink { display: block; height: auto; }
+  :global(:root[data-theme="dark"]) .ink { filter: invert(1) brightness(0.94); }
+
+  .skip:not(:focus), .art-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  /* 触屏上 :hover 会在点按时误触发，所以只在真正有指针的设备上给 hover */
-  @media (hover: hover) and (pointer: fine) {
-    .products a:hover {
-      color: var(--color-text-strong);
-    }
-
-    .products a:hover .arrow {
-      transform: translateX(3px);
-    }
+  .skip:focus {
+    position: absolute;
+    z-index: 25;
+    padding: 0.6rem 0.9rem;
+    margin: 0.5rem;
+    color: var(--color-bg);
+    background: var(--color-text-strong);
   }
 
-  /* 按下即反馈，让链接摸起来是「听得见」的 */
-  .products a:active {
-    transform: scale(0.97);
+  .opening {
+    display: grid;
+    place-items: center;
+    padding-block: clamp(2.5rem, 6vw, 5.5rem);
+    overflow: clip;
   }
 
-  .arrow {
-    transition: transform 0.2s var(--ease-out);
+  .scene {
+    width: min(92%, 54.625rem);
+    height: clamp(13rem, 23vw, 18.625rem);
+    position: relative;
   }
 
-  .copyright {
+  .scene-heading, .fig, .seed { position: absolute; }
+  .scene-heading { width: 46%; left: 12%; top: 30%; }
+  .fig { width: 15%; right: 12%; top: 20%; transform-origin: 58% 85%; }
+  .seed { width: 1.65%; right: 29%; top: 63%; }
+  .lettering { width: 100%; }
+  .studio-en .scene-heading { top: 23%; }
+
+  .story { width: min(88%, 65rem); margin-inline: auto; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-home-reveal] { transition: opacity 580ms cubic-bezier(0.24, 0.65, 0.33, 1); }
+    [data-reveal-pending]:not(:focus-within) { opacity: 0; }
+  }
+  .story section, main { scroll-margin-top: calc(var(--studio-header-height) + 0.75rem); }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: clamp(1.25rem, 5vw, 4.5rem);
+    padding-block: var(--studio-scene-gutter);
+  }
+  .about > :not(.stool) { grid-column: 1; }
+  .about h2 { width: min(100%, 34.8125rem); }
+  .stool {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    place-self: center;
+    width: min(74%, 16rem);
+    transform-origin: 84% 91%;
+  }
+
+  .kicker {
     font-size: 0.8125rem;
-    color: var(--color-text-tertiary);
+    letter-spacing: 0.12em;
+    color: var(--color-text-secondary);
+    margin-bottom: 1.375rem;
+  }
+
+  .body {
+    font-size: 1rem;
+    line-height: 1.95;
+    color: var(--color-text-secondary);
+    max-width: 26rem;
+    margin: 1.9375rem 0 0 14%;
+    text-wrap: pretty;
+  }
+  .studio-en .body { max-width: 30rem; line-height: 1.75; }
+
+  .notes {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    padding-block: var(--studio-scene-gutter);
+  }
+  .notes-copy { padding-left: 4%; }
+  .sprout { width: 58%; margin-left: 12%; transform-origin: 48% 91%; }
+  .notes h2 { width: min(88%, 26.25rem); }
+  .notes .kicker { margin-bottom: 0.75rem; }
+  .notes .body { margin: 1.125rem 0 0; }
+  .works {
+    position: relative;
+    padding-block: clamp(2.5rem, 5vw, 3.35rem) clamp(3.3rem, 6vw, 4rem);
+    margin-block-start: clamp(0.25rem, 2vw, 1.65rem);
+    border-top: 1px solid var(--hairline);
+  }
+  .works h2 { max-width: 21rem; }
+  .studio-en .works h2 { max-width: 24rem; }
+  .works .works-intro { margin: 1rem 0 0; }
+  .clothesline {
+    width: min(75%, 19rem);
+    margin: 1.6rem auto;
+    rotate: -4deg;
+  }
+  @media (min-width: 651px) {
+    .works {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(0.4rem, 1.5vw, 1.25rem);
+    }
+    .works > .kicker { grid-area: 1 / 1 / 2 / 7; }
+    .works h2 { grid-area: 2 / 1 / 3 / 7; }
+    .works .works-intro { grid-area: 3 / 1 / 4 / 6; }
+    .works .clothesline {
+      grid-area: 2 / 7 / 5 / 12;
+      place-self: center;
+      width: min(100%, 19rem);
+      margin: 0;
+      translate: 0 0.75rem;
+    }
+    .works .works-list {
+      grid-area: 4 / 1 / 5 / 6;
+      margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    }
+  }
+  .works-list { display: grid; gap: 1.125rem; list-style: none; padding: 0; margin: 0; width: fit-content; }
+  .works-list a {
+    display: inline-flex;
+    gap: 0.4em;
+    align-items: baseline;
+    color: inherit;
+    font-size: 1.16rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.27em;
+  }
+  .works-list a span { font-weight: 400; font-size: 0.85em; }
+  .works-list p { color: var(--color-text-secondary); font-size: 0.9rem; margin: 0.45rem 0 0; }
+  @media (max-width: 650px) {
+    .clothesline { width: min(71%, 16.25rem); margin: 1.75rem auto; }
+    .works-list a { min-height: 2.25rem; align-items: center; }
+  }
+  .studio-footer { border-top: 1px solid var(--hairline); }
+
+  @media (max-width: 650px) {
+    .studio { --studio-header-size: calc(3.875rem + env(safe-area-inset-top, 0px)); }
+    .studio-footer { min-height: 3.875rem; }
+    .studio-header {
+      padding-left: max(clamp(0.7rem, 4vw, 1.375rem), env(safe-area-inset-left));
+      padding-right: max(clamp(0.7rem, 4vw, 1.375rem), env(safe-area-inset-right));
+    }
+    .studio-nav { gap: clamp(0.125rem, 0.9vw, 0.5rem); }
+    .studio-nav .jump { font-size: 0.75rem; }
+    .wordmark { gap: 0.35rem; }
+    .wordmark .mark { width: 1.3125rem; height: 1.3125rem; }
+    .wordmark .word { width: 2.9375rem; }
+    .opening { padding-block: clamp(2rem, 9vw, 3.75rem); }
+    .scene {
+      width: min(100% - 2.75rem, 28rem);
+      height: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(4rem, 27%);
+      column-gap: 0.6875rem;
+      row-gap: 0.375rem;
+    }
+    .scene-heading, .fig, .seed { position: static; }
+    .scene-heading, .studio-en .scene-heading { grid-column: 1 / -1; width: min(80%, 22rem); }
+    .fig { grid-column: 2; grid-row: 2; width: min(100%, 6.125rem); }
+    .seed { grid-column: 1; grid-row: 2; width: 0.625rem; justify-self: end; align-self: end; margin-bottom: 0.9375rem; }
+    .story { width: min(100% - 2.75rem, 34rem); }
+    .about { grid-template-columns: minmax(0, 1fr); padding-block: 2.75rem 3.25rem; }
+    .about h2 { width: 100%; }
+    .about .body { margin: 1rem 0 0; }
+    .stool { grid-column: 1; grid-row: auto; place-self: center end; width: min(49%, 10rem); margin: 1.5rem 5% 0 0; }
+    .body { font-size: 0.9375rem; }
+    .notes { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-block: 2.75rem 3.75rem; }
+    .notes-copy { padding: 0; }
+    .sprout { grid-row: 2; width: min(59%, 13rem); justify-self: end; margin-right: 8%; margin-left: 0; }
+    .notes .body { margin-top: 0.75rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fig, .seed, .stool, .sprout { transform: none !important; }
+  }
+
+  @media (forced-colors: active) {
+    .lettering { display: none; }
+    .art-text { position: static; width: auto; height: auto; margin: 0; clip-path: none; white-space: normal; }
   }
 </style>

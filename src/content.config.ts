@@ -9,6 +9,7 @@ import { LOCALES } from "./i18n/locales";
 const productCopy = z.object({
   titleSuffix: z.string(),
   tagline: z.string(),
+  homeSummary: z.string().optional(),
   description: z.string(),
   features: z.array(z.string()),
   availabilityNote: z.string().optional(),
@@ -21,11 +22,15 @@ const productScreenshot = z.object({
 });
 
 /**
- * 产品注册表：src/content/products/<id>.yaml，文件名即 URL 段。
+ * 产品注册表：src/content/products/<id>/product.yaml，目录名即 URL 段。
  * 加一个 app = 加一个 yaml，不需要新建路由文件。
  */
 const products = defineCollection({
-  loader: glob({ pattern: "*.yaml", base: "./src/content/products" }),
+  loader: glob({
+    pattern: "*/product.yaml",
+    base: "./src/content/products",
+    generateId: ({ entry }) => entry.split("/")[0],
+  }),
   schema: z.object({
     /** 首页列表顺序 */
     order: z.number().default(99),
@@ -39,6 +44,8 @@ const products = defineCollection({
     testFlightUrl: z.url().nullable().default(null),
     operatingSystem: z.string().optional(),
     screenshots: z.array(productScreenshot).default([]),
+    cover: productScreenshot.optional(),
+    hideUnavailableDownloads: z.boolean().default(false),
     /** 默认语言必须有文案，其他语言可缺（缺时回退到默认语言） */
     copy: z
       .record(z.enum(LOCALES), productCopy)
@@ -49,20 +56,20 @@ const products = defineCollection({
 });
 
 /**
- * 产品文档（法务 / 帮助）：src/content/legal/<product>/<locale>/<doc>.md
+ * 产品文档（法务 / 帮助）：src/content/products/<product>/legal/<locale>/<doc>.md
  *
  * 目录即语言。缺某个语言的译文不会阻塞构建 —— 该语言下会回退渲染默认语言的正文，
  * 并把那一页标为 noindex，避免被当成重复内容。
  */
 const legal = defineCollection({
   loader: glob({
-    pattern: "**/[^_]*.md",
-    base: "./src/content/legal",
+    pattern: "*/legal/*/[^_]*.md",
+    base: "./src/content/products",
     /*
      * 默认的 id 生成会把路径小写化，"zh-CN" 会变成 "zh-cn"，
      * 于是按 locale 精确匹配就失效了。这里保留原始路径，只去掉扩展名。
      */
-    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+    generateId: ({ entry }) => entry.replace("/legal/", "/").replace(/\.md$/, ""),
   }),
   schema: z.object({
     title: z.string(),

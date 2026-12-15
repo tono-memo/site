@@ -41,7 +41,8 @@ for (const file of htmlFiles) {
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const value = match[1];
     if (!value || /^(?:https?:|mailto:|tel:|data:|#)/.test(value)) continue;
-    const url = new URL(value, "https://tonomemo.com");
+    const fromPage = new URL("/" + label.split(String.fromCharCode(92)).join("/"), "https://tonomemo.com");
+    const url = new URL(value, fromPage);
     assert(existsSync(resolvePublicPath(url.pathname)), `${label}: missing internal target ${value}`);
   }
 

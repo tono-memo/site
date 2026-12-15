@@ -29,12 +29,12 @@ const lastmodForPath = (pathname) => {
 
   if (doc) {
     return updatedFrom(
-      join(root, 'src', 'content', 'legal', product, locale, `${doc}.md`),
+      join(root, 'src', 'content', 'products', product, 'legal', locale, `${doc}.md`),
     );
   }
 
   return updatedFrom(
-    join(root, 'src', 'content', 'products', `${product}.yaml`),
+    join(root, 'src', 'content', 'products', product, 'product.yaml'),
   );
 };
 
@@ -42,6 +42,7 @@ const lastmodForPath = (pathname) => {
 export default defineConfig({
   site: SITE_URL,
   base: '/',
+  server: { port: 4327 },
   // 去掉每个 HTML 的多余空白，静态站点无副作用
   compressHTML: true,
 

@@ -42,6 +42,7 @@ copy:
   zh-CN:
     titleSuffix: 随笔记录
     tagline: 在空白处，写下你的灵感
+    homeSummary: "记下随手冒出来的念头"
     description: 留白是一款安静记录灵感的随笔应用。本地优先；未开启 iCloud 仍可在设备上使用，开启后文字、照片与录音通过你的私人 iCloud 同步。不含广告与追踪。
     features:
       - 随笔记录
@@ -51,6 +52,7 @@ copy:
   en:
     titleSuffix: Notes & Ideas
     tagline: Write your ideas in the blank space
+    homeSummary: "A place for thoughts that come to you in passing."
     description: LiuBai is a quiet, local-first notes app. It works on-device without iCloud; when enabled, your words, photos, and recordings sync through your private iCloud. No ads or tracking.
     features:
       - Notes & ideas

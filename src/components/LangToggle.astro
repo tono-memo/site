@@ -30,7 +30,7 @@ const target = LOCALES.find((item) => item !== locale) ?? locale;
   aria-label={t.chrome.langSwitchAria}
   title={t.chrome.langSwitchAria}
 >
-  {t.chrome.langSwitchLabel}
+  <span class="lang-toggle-label">{t.chrome.langSwitchLabel}</span>
 </a>
 
 <style>

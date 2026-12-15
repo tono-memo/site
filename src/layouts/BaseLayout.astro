@@ -41,6 +41,8 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** 页面配色：warm 用于「留白」系列页面的暖白底 */
   theme?: "default" | "warm";
+  /** 首页把现有语言和主题控件放在自己的页头。 */
+  customChrome?: boolean;
 }
 
 /** 由官方 i18n 路由推出当前语言；静态构建下它来自 URL 前缀 */
@@ -57,6 +59,7 @@ const {
   noindex = false,
   jsonLd,
   theme = "default",
+  customChrome = false,
 } = Astro.props;
 
 const pageTitle = formatTitle(locale, title);
@@ -198,8 +201,8 @@ const structuredData = [...baseJsonLd, ...extraJsonLd];
     }
 
     {/* 图标 */}
-    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
-    <link rel="icon" sizes="any" href={withBase("favicon.ico")} />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={withBase("favicon-fig.ico?v=8")} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={withBase("favicon-fig.svg?v=8")} />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
@@ -218,13 +221,9 @@ const structuredData = [...baseJsonLd, ...extraJsonLd];
     />
 
     {/* 字体：只 preload 首屏 LCP 用到的那一个文件 */}
-    <link
-      rel="preload"
-      href={playfair700}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {!customChrome && (
+      <link rel="preload" href={playfair700} as="font" type="font/woff2" crossorigin />
+    )}
 
     {/* Open Graph */}
     <meta property="og:type" content={type} />
@@ -263,10 +262,12 @@ const structuredData = [...baseJsonLd, ...extraJsonLd];
     {/* 判断「是否已滚动」的哨兵，比监听 scroll 事件便宜 */}
     <div class="scroll-sentinel" aria-hidden="true" data-scroll-sentinel></div>
 
-    <div class="site-chrome">
-      <LangToggle locale={locale} route={route} />
-      <ThemeToggle locale={locale} />
-    </div>
+    {!customChrome && (
+      <div class="site-chrome">
+        <LangToggle locale={locale} route={route} />
+        <ThemeToggle locale={locale} />
+      </div>
+    )}
 
     <slot />
   </body>

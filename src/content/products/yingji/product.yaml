@@ -1,0 +1,35 @@
+order: 2
+name: 映迹
+latinName: YingJi
+theme: warm
+updated: 2026-12-15
+operatingSystem: iOS, Android
+appStoreUrl: null
+testFlightUrl: null
+hideUnavailableDownloads: true
+cover:
+  image: products/yingji/route-sketch.svg
+  alt:
+    zh-CN: 三张照片的取景框沿着一条蜿蜒的路线排开
+    en: Three small photo frames arranged along a winding trail
+copy:
+  zh-CN:
+    titleSuffix: 照片地图
+    tagline: 把走过的路，从照片里找回来
+    homeSummary: 从照片里找回拍摄地点和走过的路线
+    description: 映迹是一款照片地图应用。在设备上读取你选择或拍摄的照片，按拍摄时间把带位置的照片串成一条路线。你可以在地图上回看这段路，也可以把轨迹图保存到相册。
+    features:
+      - 本机读取照片信息
+      - 地图轨迹与回放
+      - 导出轨迹图片
+    availabilityNote: 暂未提供公开下载链接。
+  en:
+    titleSuffix: Photo Maps
+    tagline: Find your way back through your photos
+    homeSummary: Turn the places in your photos into a route you can revisit
+    description: YingJi is a photo map app. It reads the photos you select or take on your device and connects geotagged photos into a route in capture order. Replay the route on a map or save it as an image to your photo library.
+    features:
+      - On-device photo metadata
+      - Map routes and playback
+      - Export a route image
+    availabilityNote: No public download link is available yet.

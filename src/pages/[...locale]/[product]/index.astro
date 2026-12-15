@@ -1,7 +1,7 @@
 ---
 /**
  * 产品落地页模板：产出 /liubai、/en/liubai，以及将来任何新 app 的同名路径。
- * 页面里没有任何写死的产品信息，全部来自 src/content/products/<id>.yaml。
+ * 页面里没有任何写死的产品信息，全部来自 src/content/products/<id>/product.yaml。
  */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import ProductFooter from "../../../components/ProductFooter.astro";
@@ -49,6 +49,8 @@ const {
   testFlightUrl,
   operatingSystem,
   screenshots,
+  cover,
+  hideUnavailableDownloads,
   theme,
 } = product.data;
 const productUrl = new URL(
@@ -68,12 +70,10 @@ const jsonLd = {
   ...(operatingSystem ? { operatingSystem } : {}),
   ...(product.data.version ? { softwareVersion: product.data.version } : {}),
   ...(appStoreUrl ? { downloadUrl: appStoreUrl } : {}),
-  isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
+  ...(appStoreUrl ? {
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  } : {}),
   inLanguage: locale,
   publisher: { "@type": "Organization", name: SITE_NAME },
 };
@@ -147,7 +147,13 @@ const testFlightAttrs = testFlightUrl
         )
       }
 
-      <div class="actions">
+      {cover && (
+        <figure class="product-cover">
+          <img src={withBase(cover.image)} alt={cover.alt[locale]} width="464" height="204" />
+          <figcaption>{copy.description}</figcaption>
+        </figure>
+      )}
+      {(!hideUnavailableDownloads || appStoreUrl || testFlightUrl) && <div class="actions">
         <AppStoreTag
           class:list={["download", { pending: !appStoreUrl }]}
           {...appStoreAttrs}
@@ -198,6 +204,7 @@ const testFlightAttrs = testFlightUrl
             : `TestFlight · ${t.product.betaSoon}`}
         </TestFlightTag>
       </div>
+      }
       {copy.availabilityNote && <p class="availability">{copy.availabilityNote}</p>}
     </main>
 
@@ -206,6 +213,11 @@ const testFlightAttrs = testFlightUrl
 </BaseLayout>
 
 <style>
+  .product-cover { width: min(100%, 31rem); margin: 1.5rem auto; }
+  .product-cover img { display: block; width: 100%; height: auto; }
+  :global(:root[data-theme="dark"]) .product-cover img { filter: invert(1); }
+  .product-cover figcaption { max-width: 29rem; margin: .7rem auto 0; color: var(--color-text-secondary); line-height: 1.75; }
+
   .page {
     min-height: 100vh;
     /* 移动端地址栏收起时 100vh 会溢出，dvh 跟随可视高度 */

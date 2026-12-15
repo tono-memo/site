@@ -25,7 +25,7 @@
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:4321
+pnpm dev        # http://localhost:4327
 pnpm build      # 输出到 ./dist
 pnpm preview    # 预览构建产物
 ```
@@ -33,6 +33,20 @@ pnpm preview    # 预览构建产物
 ## 部署
 
 推送到 `main` 分支后自动通过 GitHub Actions 构建并部署到 GitHub Pages。
+
+## Product folders and domain aliases
+
+Product content lives in `src/content/products/<slug>/product.yaml` and `src/content/products/<slug>/legal/<locale>/`.
+Public screenshots use the matching `public/products/<slug>/` folder. There is one Astro project and a single build.
+Run `pnpm dev` at port 4327 (stop an existing preview bound to that port first).
+Liubai: `/liubai/`, `/liubai/privacy/`, `/liubai/user-protocol/`, and `/en/liubai/…`.
+
+The optional `edge/product-router.mjs` Worker is separate from the GitHub Pages deployment. Bind an exact
+product hostname as a Cloudflare Worker Custom Domain only after validating the origin. No apex route, wildcard,
+or change to the current DNS records is required. The Worker maps clean URLs to the live site's existing
+product paths; older main-site paths continue to work. Canonicals stay on main-site paths to avoid duplicate indexing.
+Set the Worker compatibility date at deployment and enable observability. Test routing with
+`node --test scripts/test-product-router.mjs`. The Worker is not deployed by pushing the GitHub Pages workflow.
 
 ## License
 
