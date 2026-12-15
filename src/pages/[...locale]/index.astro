@@ -42,7 +42,7 @@ const lettering = (name: string) => art(name + (en ? ".en.webp" : ".zh.svg"));
         <div class="scene">
           <h1 class="scene-heading" id="opening-heading">
             <span class="art-text">{t.home.opening}</span>
-            <img class="lettering ink" src={lettering("opening")} alt="" fetchpriority="high" />
+            <img class="lettering ink" src={lettering("opening")} width={en ? 674 : 639} height={en ? 235 : 127} alt="" fetchpriority="high" />
           </h1>
           <img class="ink fig" src={art("fig.webp")} alt="" width="418" height="525" data-home-fig />
           <img class="ink seed" src={art("seed.webp")} alt="" width="40" height="36" data-home-seed />
@@ -54,7 +54,7 @@ const lettering = (name: string) => art(name + (en ? ".en.webp" : ".zh.svg"));
           <p class="kicker">{t.home.aboutLabel}</p>
           <h2 id="about-heading">
             <span class="art-text">{t.home.aboutHeading}</span>
-            <img class="lettering ink" src={lettering("about")} alt="" />
+            <img class="lettering ink" src={lettering("about")} width={en ? 661 : 592} height={en ? 190 : 221} alt="" />
           </h2>
           <p class="body">{t.home.aboutBody}</p>
           <img class="ink stool" src={art("stool.webp")} alt={t.home.stoolAlt} width="544" height="439" loading="lazy" data-home-stool />
@@ -65,7 +65,7 @@ const lettering = (name: string) => art(name + (en ? ".en.webp" : ".zh.svg"));
             <p class="kicker">{t.home.notesLabel}</p>
             <h2 id="notes-heading">
               <span class="art-text">{t.home.notesHeading}</span>
-              <img class="lettering ink" src={lettering("recent")} alt="" />
+              <img class="lettering ink" src={lettering("recent")} width={en ? 610 : 596} height={en ? 61 : 211} alt="" />
             </h2>
             <p class="body">{t.home.notesBody}</p>
           </div>
@@ -75,7 +75,7 @@ const lettering = (name: string) => art(name + (en ? ".en.webp" : ".zh.svg"));
             <p class="kicker">{t.home.productsLabel}</p>
             <h2 id="works-heading">
               <span class="art-text">{t.home.productsHeading}</span>
-              <img class="lettering ink" src={art(en ? "works.en.svg" : "works.zh.svg")} alt="" />
+              <img class="lettering ink" src={art(en ? "works.en.svg" : "works.zh.svg")} width={en ? 400 : 330} height={en ? 85 : 90} alt="" />
             </h2>
             <p class="body works-intro">{t.home.productsBody}</p>
             <img class="ink clothesline" src={art("clothesline.svg")} alt="" width="280" height="111" loading="lazy" />

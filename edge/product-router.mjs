@@ -42,6 +42,10 @@ export async function fetchProduct(request, fetchOrigin = fetch, makeRewriter = 
   const visitor = new URL(request.url);
   const slug = PRODUCT_HOSTS.get(visitor.hostname);
   if (!slug) return new Response("Not found", { status: 404 });
+  if (visitor.protocol === "http:") {
+    visitor.protocol = "https:";
+    return Response.redirect(visitor, 308);
+  }
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }

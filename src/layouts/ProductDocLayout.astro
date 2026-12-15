@@ -71,14 +71,16 @@ const articleJsonLd = {
       </a>
     </header>
 
-    <article>
-      <h1>{title}</h1>
-      <p class="meta">
-        {product.data.name} ({product.data.latinName}) &middot; {t.doc.updated}:
-        {updatedLabel}
-      </p>
-      <slot />
-    </article>
+    <main>
+      <article>
+        <h1>{title}</h1>
+        <p class="meta">
+          {product.data.name} ({product.data.latinName}) &middot; {t.doc.updated}:
+          {updatedLabel}
+        </p>
+        <slot />
+      </article>
+    </main>
 
     <ProductFooter
       locale={locale}

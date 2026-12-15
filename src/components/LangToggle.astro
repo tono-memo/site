@@ -27,7 +27,7 @@ const target = LOCALES.find((item) => item !== locale) ?? locale;
   hreflang={target}
   data-astro-prefetch
   data-locale-toggle={target}
-  aria-label={t.chrome.langSwitchAria}
+  aria-label={t.chrome.langSwitchLabel + ": " + t.chrome.langSwitchAria}
   title={t.chrome.langSwitchAria}
 >
   <span class="lang-toggle-label">{t.chrome.langSwitchLabel}</span>

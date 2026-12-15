@@ -41,3 +41,9 @@ test("YingJi cannot resolve another product's documents", async () => {
  const other = await fetchProduct(new Request(domain + "/liubai/privacy/"), () => { throw Error("cross-product access"); });
  assert.equal(other.status, 404);
 });
+
+test("HTTP upgrades the product URL without dropping path or query", async () => {
+ const result = await fetchProduct(new Request("http://liubai.tonomemo.com/privacy/?source=app"), () => {throw Error("HTTPS redirect must happen before origin fetch");});
+ assert.equal(result.status, 308);
+ assert.equal(result.headers.get("location"), "https://liubai.tonomemo.com/privacy/?source=app");
+});

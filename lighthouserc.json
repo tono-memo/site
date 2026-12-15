@@ -3,7 +3,7 @@
     "collect": {
       "staticDistDir": "./dist",
       "url": [
-        "http://localhost/",
+        "http://localhost/?lang=zh-CN",
         "http://localhost/en/",
         "http://localhost/liubai/",
         "http://localhost/en/liubai/",

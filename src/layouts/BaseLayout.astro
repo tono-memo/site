@@ -167,7 +167,10 @@ const structuredData = [...baseJsonLd, ...extraJsonLd];
           return defaultLocale;
         };
 
-        const preferred = stored && localeTargets[stored] ? stored : detect();
+        const requested = new URLSearchParams(location.search).get("lang");
+        const preferred = requested && Object.hasOwn(localeTargets, requested)
+          ? requested
+          : stored && Object.hasOwn(localeTargets, stored) ? stored : detect();
         document.documentElement.dataset.prefLocale = preferred;
 
         // 只在首页帮助首次访问者选择语言；具体页面的 URL 由访问者明确决定，
