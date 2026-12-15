@@ -1,53 +1,44 @@
 # Tono Site
 
-> Tono 官方站点
+The official website for Tono, an independent product brand. A single [Astro](https://astro.build/) project serves the brand homepage, product pages, privacy policies, terms, and support pages.
 
-## 预览
+## Live sites
 
-🔗 https://tonomemo.com
+| Site | Production links | Local path |
+| --- | --- | --- |
+| Tono | [Home](https://tonomemo.com/) · [English](https://tonomemo.com/en/) | `/`, `/en/` |
+| LiuBai | [Home](https://liubai.tonomemo.com/) · [Privacy](https://liubai.tonomemo.com/privacy/) · [Terms](https://liubai.tonomemo.com/user-protocol/) · [Support](https://liubai.tonomemo.com/support/) | `/liubai/` |
+| YingJi | [Home](https://yingji.tonomemo.com/) · [Privacy](https://yingji.tonomemo.com/privacy/) · [Terms](https://yingji.tonomemo.com/user-protocol/) · [Support](https://yingji.tonomemo.com/support/) | `/yingji/` |
 
-## 页面
+On product subdomains, English pages use the `/en/` prefix, for example `/en/privacy/`. Existing product URLs on the main site, such as `/liubai/privacy/`, still serve the same content.
 
-| 路径 | 说明 |
-|------|------|
-| `/` | 首页 |
-| `/liubai` | 留白 · 产品页 |
-| `/liubai/user-protocol` | 留白 · 用户协议 |
-| `/liubai/privacy` | 留白 · 隐私政策 |
-| `/liubai/support` | 留白 · 支持与常见问题 |
-
-## 技术栈
-
-- [Astro](https://astro.build/) — 静态站点生成
-- GitHub Actions — 自动部署至 GitHub Pages
-
-## 开发
+## Local development
 
 ```bash
-pnpm install
-pnpm dev        # http://localhost:4327
-pnpm build      # 输出到 ./dist
-pnpm preview    # 预览构建产物
+pnpm install --frozen-lockfile
+pnpm dev       # http://localhost:4327
+pnpm check     # Type checks
+pnpm test      # Build, HTML, and link checks
+node --test scripts/test-product-router.mjs
 ```
 
-## 部署
+All sites run on one local port. Open `/liubai/privacy/` or `/yingji/user-protocol/` for the corresponding documents; no local subdomains are needed.
 
-推送到 `main` 分支后自动通过 GitHub Actions 构建并部署到 GitHub Pages。
+## Project layout
 
-## Product folders and domain aliases
+- `src/content/products/<slug>/product.yaml`: product information and localized copy.
+- `src/content/products/<slug>/legal/<locale>/`: product privacy policy, terms, and support content.
+- `public/products/<slug>/`: public product images and illustrations.
+- `edge/product-router.mjs`: maps product subdomains to paths on the main site.
 
-Product content lives in `src/content/products/<slug>/product.yaml` and `src/content/products/<slug>/legal/<locale>/`.
-Public screenshots use the matching `public/products/<slug>/` folder. There is one Astro project and a single build.
-Run `pnpm dev` at port 4327 (stop an existing preview bound to that port first).
-Liubai: `/liubai/`, `/liubai/privacy/`, `/liubai/user-protocol/`, and `/en/liubai/…`.
+## Deployment
 
-The optional `edge/product-router.mjs` Worker is separate from the GitHub Pages deployment. Bind an exact
-product hostname as a Cloudflare Worker Custom Domain only after validating the origin. No apex route, wildcard,
-or change to the current DNS records is required. The Worker maps clean URLs to the live site's existing
-product paths; older main-site paths continue to work. Canonicals stay on main-site paths to avoid duplicate indexing.
-Set the Worker compatibility date at deployment and enable observability. Test routing with
-`node --test scripts/test-product-router.mjs`. The Worker is not deployed by pushing the GitHub Pages workflow.
+A push to `main` runs type, build, link, routing, and Lighthouse checks before GitHub Pages deploys the site. The Cloudflare Worker is deployed separately.
+
+Each product subdomain is bound as an exact Cloudflare Worker custom domain. HTTP requests to those hosts receive a `308` redirect that preserves the path and query. The main-site product paths remain the canonical URLs.
+
+To add a product, register it in the catalog and add its own documents and assets. Verify the product paths on the live main site before binding and testing the new subdomain. No wildcard or change to the main site's DNS is required.
 
 ## License
 
-© 2026 Tono. All rights reserved.
+[MIT](LICENSE)
